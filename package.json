@@ -1,0 +1,13 @@
+{
+  "name": "nanchang-mahjong-scorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "四人南昌麻将算分器（Render 部署版）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

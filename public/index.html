@@ -1,0 +1,1529 @@
+<title>南昌麻将算分</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;900&display=swap">
+<style>
+  :root {
+    /* 布局：粘性顶栏 + 居中双栏（左侧录入，右侧结算）；配色取自牌桌的玉绿、象牙与朱砂 */
+    --bg: #edf1ea;
+    --surface: #fbfcf8;
+    --surface-2: #f1f4ec;
+    --topbar-bg: rgba(251, 252, 248, .94);
+    --ink: #18241e;
+    --ink-2: #46584f;
+    --ink-3: #75867c;
+    --line: #d6dfd0;
+    --line-strong: #b5c4ac;
+    --jade: #1d6b4f;
+    --jade-strong: #134d38;
+    --jade-soft: #dcebe1;
+    --on-jade: #ffffff;
+    --pos: #17734f;
+    --neg: #b13a2c;
+    --gold: #8c6110;
+    --gold-soft: #f5ebd2;
+    --red-soft: #f7e2dd;
+    --seat0: #1d6b4f; --seat0-bg: #dcebe1;
+    --seat1: #b13a2c; --seat1-bg: #f7e2dd;
+    --seat2: #2b5c8a; --seat2-bg: #dfe9f3;
+    --seat3: #8c6110; --seat3-bg: #f5ebd2;
+    --shadow: 0 1px 2px rgba(24, 36, 30, .05), 0 14px 30px -20px rgba(24, 36, 30, .35);
+    --radius: 14px;
+    --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1612;
+      --surface: #15201a;
+      --surface-2: #1b2a22;
+      --topbar-bg: rgba(21, 32, 26, .94);
+      --ink: #e6efe8;
+      --ink-2: #a9bbb0;
+      --ink-3: #7f9287;
+      --line: #28382f;
+      --line-strong: #3a5044;
+      --jade: #5fc497;
+      --jade-strong: #8fe0bb;
+      --jade-soft: #1b3a2c;
+      --on-jade: #08160f;
+      --pos: #6fd3a5;
+      --neg: #ee8171;
+      --gold: #e0b25a;
+      --gold-soft: #3a2f17;
+      --red-soft: #3b211d;
+      --seat0: #6fd3a5; --seat0-bg: #1b3a2c;
+      --seat1: #ee8171; --seat1-bg: #3b211d;
+      --seat2: #82b5e3; --seat2-bg: #1b2d40;
+      --seat3: #e3b863; --seat3-bg: #3a2f17;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 30px -20px rgba(0, 0, 0, .7);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1612;
+    --surface: #15201a;
+    --surface-2: #1b2a22;
+    --topbar-bg: rgba(21, 32, 26, .94);
+    --ink: #e6efe8;
+    --ink-2: #a9bbb0;
+    --ink-3: #7f9287;
+    --line: #28382f;
+    --line-strong: #3a5044;
+    --jade: #5fc497;
+    --jade-strong: #8fe0bb;
+    --jade-soft: #1b3a2c;
+    --on-jade: #08160f;
+    --pos: #6fd3a5;
+    --neg: #ee8171;
+    --gold: #e0b25a;
+    --gold-soft: #3a2f17;
+    --red-soft: #3b211d;
+    --seat0: #6fd3a5; --seat0-bg: #1b3a2c;
+    --seat1: #ee8171; --seat1-bg: #3b211d;
+    --seat2: #82b5e3; --seat2-bg: #1b2d40;
+    --seat3: #e3b863; --seat3-bg: #3a2f17;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 30px -20px rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+  }
+  button, input { font-family: inherit; }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 30;
+    background: var(--topbar-bg);
+  }
+  .topbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 31;
+    background: var(--topbar-bg);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-tile {
+    width: 38px; height: 38px; flex: none;
+    border-radius: 9px;
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 900; font-size: 22px; line-height: 1;
+    background: var(--jade); color: var(--on-jade);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18);
+  }
+  .brand h1 { margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 1.25; letter-spacing: .02em; }
+  .brand-sub { margin: 0; font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+  .tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
+  .tab { padding: 6px 16px; border-radius: 9px; color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500; }
+  .tab:hover { color: var(--ink); }
+  .tab.active { background: var(--surface); color: var(--jade-strong); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .view[hidden] { display: none; }
+  .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .result-panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 78px); min-width: 0; }
+  @media (max-width: 900px) {
+    .calc-grid { grid-template-columns: minmax(0, 1fr); }
+    .result-panel { position: static; }
+  }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .card-head h2 { margin: 0; font-family: var(--font-display); font-size: 17px; letter-spacing: .02em; }
+  .hint { font-size: 12px; color: var(--ink-3); }
+
+  .field { margin-top: 0; }
+  .field + .field, .pattern-grid + .field { margin-top: 14px; }
+  .field-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink-2); margin-bottom: 7px; }
+  .field-label .muted { font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
+  .field.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 540px) { .field.two { grid-template-columns: minmax(0, 1fr); } }
+
+  .seat {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; flex: none;
+    border-radius: 7px;
+    font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1;
+  }
+  .seat-0 { color: var(--seat0); background: var(--seat0-bg); }
+  .seat-1 { color: var(--seat1); background: var(--seat1-bg); }
+  .seat-2 { color: var(--seat2); background: var(--seat2-bg); }
+  .seat-3 { color: var(--seat3); background: var(--seat3-bg); }
+
+  .name-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 640px) { .name-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .name-field {
+    display: flex; align-items: center; gap: 7px; min-width: 0;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px;
+  }
+  .name-field:focus-within { border-color: var(--jade); box-shadow: 0 0 0 3px var(--jade-soft); }
+  .name-field input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; padding: 3px 0; outline: none; }
+
+  .seg { display: flex; flex-wrap: wrap; gap: 7px; }
+  .seg-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+    font-size: 14px; font-weight: 500; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .seg-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .seg-btn.is-on { border-color: var(--jade); background: var(--jade-soft); color: var(--jade-strong); font-weight: 700; box-shadow: inset 0 0 0 1px var(--jade); }
+  .seg-btn .seg-name { max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seg-btn:focus-visible, .pattern-tile:focus-visible, .btn:focus-visible, .step-btn:focus-visible,
+  .round-del:focus-visible, .tab:focus-visible, .num-input:focus-visible, .pat-set input:focus-visible, .switch input:focus-visible + .track {
+    outline: 2px solid var(--jade); outline-offset: 2px;
+  }
+
+  .pattern-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .pattern-tile {
+    display: flex; flex-direction: column; align-items: stretch; gap: 1px; text-align: left;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+    padding: 9px 12px; border-radius: 11px; cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .pattern-tile:hover { border-color: var(--line-strong); }
+  .pattern-tile.is-on { border-color: var(--jade); background: var(--jade-soft); box-shadow: inset 0 0 0 1px var(--jade); }
+  .pat-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pat-name { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+  .pat-val { font-size: 11.5px; font-weight: 700; color: var(--gold); background: var(--gold-soft); padding: 1px 6px; border-radius: 6px; flex: none; font-variant-numeric: tabular-nums; }
+  .pat-note { font-size: 12px; color: var(--ink-3); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px;
+    padding: 6px 11px; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none;
+  }
+  .opt-chip:has(input:checked) { border-color: var(--jade); background: var(--jade-soft); color: var(--jade-strong); font-weight: 600; }
+  .opt-chip input { accent-color: var(--jade); width: 15px; height: 15px; margin: 0; }
+  .opt-chip b { color: var(--gold); font-weight: 700; }
+
+  .switch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 14px; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; user-select: none; position: relative; }
+  .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .switch .track { width: 36px; height: 21px; border-radius: 999px; background: var(--line-strong); position: relative; transition: background .15s; flex: none; }
+  .switch .track::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: transform .15s; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+  .switch input:checked + .track { background: var(--jade); }
+  .switch input:checked + .track::after { transform: translateX(15px); }
+
+  .jing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 680px) { .jing-grid { grid-template-columns: minmax(0, 1fr); } }
+  .jing-card { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .jing-player { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 14px; min-width: 0; }
+  .jp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stepper-list { display: flex; flex-direction: column; gap: 6px; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .step-label { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; }
+  .step-label em { font-style: normal; font-size: 11px; color: var(--gold); background: var(--gold-soft); padding: 0 5px; border-radius: 5px; font-weight: 600; white-space: nowrap; }
+  .step-ctl { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .step-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .step-btn:hover:not(:disabled) { border-color: var(--jade); color: var(--jade-strong); }
+  .step-btn:disabled { opacity: .35; cursor: default; }
+  .step-num { min-width: 22px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gang-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; line-height: 1.4; }
+  .gang-toggle input { accent-color: var(--jade); margin: 0; flex: none; }
+  .jing-calc { margin: 0; font-size: 12px; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 7px; overflow-wrap: anywhere; }
+  .jing-calc.is-rich { color: var(--gold); font-weight: 600; }
+  .jing-summary { margin: 14px 0 0; font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+  .sum-line { line-height: 1.5; overflow-wrap: anywhere; }
+  .sum-line b { color: var(--ink); }
+  .jing-summary .empty { color: var(--ink-3); }
+
+  .result-card { box-shadow: var(--shadow); border-color: var(--line-strong); }
+  .eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--ink-3); }
+  .result-head h2 { margin: 0; font-family: var(--font-display); font-size: 19px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; line-height: 1.35; }
+  .res-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+  .formula { margin: 12px 0 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 3px; }
+  .formula b { color: var(--ink); font-weight: 600; }
+  .res-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .res-row { display: flex; align-items: center; gap: 9px; padding: 8px 6px; border-radius: 9px; }
+  .res-row.is-winner { background: var(--jade-soft); }
+  .res-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  .res-who strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .res-who span { font-size: 11.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+  .res-delta { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; flex: none; }
+  .pos { color: var(--pos); }
+  .neg { color: var(--neg); }
+  .zero { color: var(--ink-3); }
+  .res-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  .btn { font-size: 14px; font-weight: 600; border-radius: 10px; padding: 9px 14px; cursor: pointer; border: 1px solid transparent; transition: filter .15s, background .15s, border-color .15s, color .15s; }
+  .btn.primary { flex: 1; background: var(--jade); color: var(--on-jade); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; border-color: var(--line-strong); color: var(--ink-2); }
+  .btn.ghost:hover { border-color: var(--jade); color: var(--jade-strong); }
+  .btn.danger-ghost { background: transparent; border-color: var(--line-strong); color: var(--neg); }
+  .btn.danger-ghost:hover { border-color: var(--neg); }
+  .btn.danger-ghost.is-armed { background: var(--red-soft); border-color: var(--neg); font-weight: 700; }
+
+  .scoreboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 720px) { .scoreboard { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .score-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface-2); min-width: 0; }
+  .score-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; min-width: 0; }
+  .score-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-total { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.2; margin-top: 6px; overflow-wrap: anywhere; }
+  .score-sub { font-size: 12px; color: var(--ink-3); }
+  .ledger-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .round-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 14px; align-items: center; padding: 12px 2px; border-top: 1px solid var(--line); }
+  .round-item:first-child { border-top: 0; }
+  .round-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+  .round-no { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .round-title { font-size: 14px; }
+  .round-sub { font-size: 12.5px; color: var(--ink-2); }
+  .round-tags { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin-top: 2px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); }
+  .round-deltas { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+  .delta-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 2px 7px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
+  .delta-chip.pos { background: var(--jade-soft); border-color: transparent; }
+  .delta-chip.neg { background: var(--red-soft); border-color: transparent; }
+  .seat-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+  .seat-dot.seat-0 { background: var(--seat0); }
+  .seat-dot.seat-1 { background: var(--seat1); }
+  .seat-dot.seat-2 { background: var(--seat2); }
+  .seat-dot.seat-3 { background: var(--seat3); }
+  .round-del { border: 1px solid transparent; background: transparent; color: var(--ink-3); font-size: 12px; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+  .round-del:hover { color: var(--neg); border-color: var(--line-strong); }
+  @media (max-width: 680px) {
+    .round-item { grid-template-columns: minmax(0, 1fr) auto; }
+    .round-deltas { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+  .empty-state { padding: 26px 12px; text-align: center; color: var(--ink-3); font-size: 14px; }
+  .empty-state p { margin: 0 0 4px; }
+
+  .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .rules-grid { grid-template-columns: minmax(0, 1fr); } }
+  .settings-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 520px) { .settings-nums { grid-template-columns: minmax(0, 1fr); } }
+  .set-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .set-field label { font-size: 13px; font-weight: 600; }
+  .set-field .hint { font-size: 11.5px; line-height: 1.4; }
+  .num-input { width: 100%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 7px 10px; border-radius: 9px; }
+  .num-input:focus { border-color: var(--jade); outline: none; box-shadow: 0 0 0 3px var(--jade-soft); }
+  .check-list { display: flex; flex-direction: column; gap: 10px; }
+  .check-row { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; cursor: pointer; }
+  .check-row input { accent-color: var(--jade); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
+  .check-row strong { display: block; font-size: 13.5px; }
+  .check-row span span, .check-row span { font-size: 12px; color: var(--ink-3); }
+  .check-row strong { color: var(--ink); }
+  .pattern-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pat-set { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--surface-2); font-size: 13.5px; min-width: 0; }
+  .pat-set input { width: 64px; flex: none; text-align: center; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+  .rule-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .rule-list li { font-size: 13.5px; color: var(--ink-2); padding-left: 13px; position: relative; line-height: 1.6; }
+  .rule-list li::before { content: ""; position: absolute; left: 0; top: .68em; width: 5px; height: 5px; border-radius: 1.5px; background: var(--jade); }
+  .rule-list b { color: var(--ink); }
+  .cg-table { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cg-chip { font-size: 12px; padding: 2px 8px; border-radius: 7px; background: var(--gold-soft); color: var(--gold); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+  .sync-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+  .sync-pill.online { color: var(--pos); border-color: var(--jade); background: var(--jade-soft); }
+  .sync-pill.online::before { background: var(--pos); }
+  .sync-pill.offline { color: var(--neg); border-color: var(--neg); background: var(--red-soft); }
+  .sync-pill.offline::before { background: var(--neg); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 8px);
+    background: var(--ink); color: var(--bg);
+    font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60;
+    max-width: calc(100vw - 32px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-tile" aria-hidden="true">精</span>
+      <div>
+        <h1>南昌麻将算分</h1>
+        <p class="brand-sub">上下精 · 回头一笑 · 四人记分</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="sync-pill" id="syncPill">本机模式</span>
+      <nav class="tabs" aria-label="页面切换">
+        <a class="tab" href="#calc" data-view="calc">算分</a>
+        <a class="tab" href="#ledger" data-view="ledger">牌局</a>
+        <a class="tab" href="#rules" data-view="rules">规则</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="view-calc" class="view">
+    <div class="calc-grid">
+      <div class="stack">
+        <section class="card">
+          <div class="card-head"><h2>本局信息</h2><span class="hint">点选座位切换胡牌者、点炮者与庄家</span></div>
+          <div class="field">
+            <span class="field-label">玩家名称</span>
+            <div class="name-grid" id="nameGrid"></div>
+          </div>
+          <div class="field">
+            <span class="field-label">胡牌者</span>
+            <div class="seg" id="winnerSeg"></div>
+          </div>
+          <div class="field two">
+            <div>
+              <span class="field-label">胡牌方式</span>
+              <div class="seg" id="modeSeg">
+                <button type="button" class="seg-btn" data-mode="zimo">自摸</button>
+                <button type="button" class="seg-btn" data-mode="dianpao">点炮</button>
+              </div>
+            </div>
+            <div id="paoerWrap">
+              <span class="field-label">点炮者</span>
+              <div class="seg" id="paoerSeg"></div>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">庄家 <span class="muted">庄家胡牌、放炮或被自摸，得失 ×2；精分不翻倍</span></span>
+            <div class="seg" id="dealerSeg"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>胡法牌型</h2><span class="hint">选一种主牌型，附加项可叠加</span></div>
+          <div class="pattern-grid" id="patternGrid"></div>
+          <div class="field">
+            <span class="field-label">附加项</span>
+            <div class="chip-row">
+              <label class="opt-chip"><input type="checkbox" id="optJingdiao"><span>精钓 <b>×2</b></span></label>
+              <label class="opt-chip"><input type="checkbox" id="optGangkai"><span>杠开 <b>×2</b></span></label>
+              <label class="opt-chip"><input type="checkbox" id="optDeguo"><span>德国（无精） <b>另计 5 子/家</b></span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>精牌结算</h2><span class="hint">精分独立于胡牌，有精的玩家向其他三家收取</span></div>
+          <div class="switch-row">
+            <label class="switch"><input type="checkbox" id="optShangxia"><span class="track"></span><span>上下精</span></label>
+            <label class="switch"><input type="checkbox" id="optHuitou"><span class="track"></span><span>回头一笑</span></label>
+            <span class="hint">回头一笑：上局精牌本局只计精分，不能当万能牌</span>
+          </div>
+          <div class="jing-grid" id="jingGrid"></div>
+          <div class="jing-summary" id="jingSummary"></div>
+        </section>
+      </div>
+
+      <aside class="result-panel">
+        <div class="card result-card">
+          <div class="result-head">
+            <p class="eyebrow">本局结算</p>
+            <h2 id="resTitle"></h2>
+            <p class="res-sub" id="resSub"></p>
+          </div>
+          <div class="formula" id="resFormula"></div>
+          <ul class="res-list" id="resList"></ul>
+          <div class="res-actions">
+            <button class="btn primary" id="btnAddRound" type="button">记入牌局</button>
+            <button class="btn ghost" id="btnResetRound" type="button">清空本局</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="view-ledger" class="view" hidden>
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><h2>总分</h2><span class="hint" id="ledgerMeta"></span></div>
+        <div class="scoreboard" id="scoreboard"></div>
+        <div class="ledger-actions">
+          <button class="btn ghost" id="btnUndo" type="button">撤销上局</button>
+          <button class="btn ghost" id="btnCopy" type="button">复制成绩</button>
+          <button class="btn danger-ghost" id="btnClear" type="button">清空牌局</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>对局记录</h2><span class="hint" id="roundCount"></span></div>
+        <div id="roundList"></div>
+      </section>
+    </div>
+  </section>
+
+  <section id="view-rules" class="view" hidden>
+    <div class="rules-grid">
+      <div class="stack">
+        <section class="card">
+          <div class="card-head"><h2>分值与倍率</h2><span class="hint">改动立即生效，并记住到下次打开</span></div>
+          <div class="settings-nums" id="settingsNums"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>规则开关</h2></div>
+          <div class="check-list" id="settingsBools"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>牌型基础分</h2><span class="hint">单位：子（再乘底分）</span></div>
+          <div class="pattern-settings" id="patternSettings"></div>
+          <div class="ledger-actions">
+            <button class="btn ghost" id="btnResetSettings" type="button">恢复默认设置</button>
+          </div>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="card">
+          <div class="card-head"><h2>南昌麻将规则速查</h2></div>
+          <ul class="rule-list">
+            <li><b>上下精</b>：上精（正精）每张 2 子，下精（副精）每张 1 子；上精可代替任意牌（杠除外），下精只计分；精分与胡牌分开结算。</li>
+            <li><b>冲关</b>：单家精的基础分达到阈值（默认 5 子）后加倍，倍数 = 基础分 − 阈值 + 2，向其他三家各收一次。</li>
+            <li><b>霸王精</b>：全场只有一家有精时，该家精分再 ×2。</li>
+            <li><b>杠精</b>：四张精牌开杠，其他三家各付 10 子（×底分），且照常计算精分，不再另算普通杠分。</li>
+            <li><b>回头一笑</b>：本局发牌后，用上一局翻出的精牌再结一次精分；只算分，不能当万能牌；凑四张同样按杠精算。</li>
+            <li><b>胡牌分</b>：牌型基础分 × 底分 × 翻倍项（自摸、精钓、杠开各 ×2）；点炮时由放炮者一人支付并 ×2。</li>
+            <li><b>庄家</b>：庄家胡牌、放炮或被自摸时得失 ×2；精分不参与庄家翻倍。</li>
+            <li><b>德国</b>：手中无精、全靠本牌胡牌，另计每家 5 子（×底分）；点炮时只有放炮者赔。</li>
+            <li><b>流局、抄庄、明杠暗杠</b>：各地桌规不同，本计算器未自动计入，可在结算后自行加减。</li>
+          </ul>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>冲关对照表</h2><span class="hint" id="cgNote"></span></div>
+          <div class="cg-table" id="cgTable"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== SCORING CORE =====
+  const PATTERN_META = [
+    { key: 'pinghu', name: '平胡', note: '四副一对' },
+    { key: 'xiaoqidui', name: '小七对', note: '七组对子' },
+    { key: 'daqidui', name: '大七对', note: '含四张相同' },
+    { key: 'shisanlan', name: '十三烂', note: '十三不靠' },
+    { key: 'qixingshisanlan', name: '七星十三烂', note: '十三烂带七星' },
+    { key: 'tianhu', name: '天和', note: '庄家起手胡' },
+    { key: 'dihu', name: '地和', note: '闲家首巡胡' },
+    { key: 'jingdiaotianhu', name: '精钓天和', note: '精钓 + 天和' },
+    { key: 'jingdiaodihu', name: '精钓地和', note: '精钓 + 地和' }
+  ];
+
+  const DEFAULT_SETTINGS = {
+    base: 1,
+    startTotal: 0,
+    cap: 0,
+    upValue: 2,
+    downValue: 1,
+    htUpValue: 2,
+    htDownValue: 1,
+    cgThreshold: 5,
+    gangJingValue: 10,
+    bawang: true,
+    dealerDouble: true,
+    dianpaoDouble: true,
+    zimoDouble: true,
+    patterns: {
+      pinghu: 1,
+      xiaoqidui: 2,
+      daqidui: 2,
+      shisanlan: 2,
+      qixingshisanlan: 4,
+      tianhu: 20,
+      dihu: 20,
+      jingdiaotianhu: 40,
+      jingdiaodihu: 40
+    }
+  };
+
+  const AUTO_PATTERN = {
+    tianhu: { zimo: true },
+    dihu: { zimo: true },
+    jingdiaotianhu: { zimo: true, jingdiao: true },
+    jingdiaodihu: { zimo: true, jingdiao: true }
+  };
+
+  function defaultRound() {
+    return {
+      winner: 0, mode: 'zimo', paoer: 1, dealer: 0, pattern: 'pinghu',
+      jingdiao: false, gangkai: false, deguo: false,
+      shangxia: true, huitou: false,
+      jing: [
+        { up: 0, down: 0, htUp: 0, htDown: 0, gang: false },
+        { up: 0, down: 0, htUp: 0, htDown: 0, gang: false },
+        { up: 0, down: 0, htUp: 0, htDown: 0, gang: false },
+        { up: 0, down: 0, htUp: 0, htDown: 0, gang: false }
+      ]
+    };
+  }
+
+  function num(v, d) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : d;
+  }
+  function r1(v) {
+    return Math.round(v * 10) / 10;
+  }
+  // 冲关：基础分达到阈值后，倍数 = 基础分 − 阈值 + 2（5→×2，6→×3，7→×4 …）
+  function chongguanMult(base, threshold) {
+    const th = num(threshold, 5);
+    if (!(th > 0) || base < th) return 1;
+    return base - th + 2;
+  }
+
+  // 纯函数：输入规则设置与本局录入，输出四家净得失及明细。四人合计恒为 0。
+  function computeRound(S, R) {
+    const B = num(S.base, 1);
+    const meta = PATTERN_META.find(p => p.key === R.pattern) || PATTERN_META[0];
+    const patBase = num(S.patterns && S.patterns[R.pattern], 1);
+    const zimo = R.mode === 'zimo';
+
+    let mult = 1;
+    const multNames = [];
+    if (zimo && S.zimoDouble) { mult *= 2; multNames.push('自摸'); }
+    if (R.jingdiao) { mult *= 2; multNames.push('精钓'); }
+    if (R.gangkai) { mult *= 2; multNames.push('杠开'); }
+    const unit = r1(patBase * B * mult);
+
+    const payers = zimo ? [0, 1, 2, 3].filter(i => i !== R.winner) : [R.paoer];
+    const winPay = [0, 0, 0, 0];
+    const deguoPay = [0, 0, 0, 0];
+    const payerTags = [[], [], [], []];
+    const cap = num(S.cap, 0);
+
+    payers.forEach(p => {
+      let v = unit;
+      if (!zimo && S.dianpaoDouble) { v *= 2; payerTags[p].push('点炮 ×2'); }
+      if (S.dealerDouble && (R.dealer === R.winner || R.dealer === p)) { v *= 2; payerTags[p].push('庄家 ×2'); }
+      if (cap > 0 && v > cap) { v = cap; payerTags[p].push('封顶'); }
+      winPay[p] = r1(v);
+      if (R.deguo) {
+        let d = 5 * B;
+        if (S.dealerDouble && (R.dealer === R.winner || R.dealer === p)) d *= 2;
+        if (cap > 0 && d > cap) d = cap;
+        deguoPay[p] = r1(d);
+      }
+    });
+
+    const jingBase = [0, 0, 0, 0];
+    for (let i = 0; i < 4; i++) {
+      const j = (R.jing && R.jing[i]) || {};
+      const up = num(j.up, 0);
+      const down = R.shangxia ? num(j.down, 0) : 0;
+      const htUp = R.huitou ? num(j.htUp, 0) : 0;
+      const htDown = R.huitou ? num(j.htDown, 0) : 0;
+      jingBase[i] = r1(
+        up * num(S.upValue, 2) + down * num(S.downValue, 1) +
+        htUp * num(S.htUpValue, 2) + htDown * num(S.htDownValue, 1)
+      );
+    }
+    const holders = jingBase.filter(v => v > 0).length;
+    const jing = jingBase.map((base, i) => {
+      const cgMult = chongguanMult(base, S.cgThreshold);
+      const bawang = !!S.bawang && holders === 1 && base > 0;
+      const perOther = r1(base * cgMult * (bawang ? 2 : 1));
+      const gangPerOther = (R.jing && R.jing[i] && R.jing[i].gang) ? r1(num(S.gangJingValue, 10) * B) : 0;
+      return { base: base, cgMult: cgMult, bawang: bawang, perOther: perOther, gangPerOther: gangPerOther, jingNet: 0, gangNet: 0 };
+    });
+    const sumJ = jing.reduce((a, j) => a + j.perOther, 0);
+    const sumG = jing.reduce((a, j) => a + j.gangPerOther, 0);
+    jing.forEach(j => {
+      j.jingNet = r1(4 * j.perOther - sumJ);
+      j.gangNet = r1(4 * j.gangPerOther - sumG);
+    });
+
+    const players = [0, 1, 2, 3].map(i => ({
+      win: 0, deguo: 0, jing: jing[i].jingNet, gang: jing[i].gangNet, total: 0
+    }));
+    let winSum = 0;
+    let degSum = 0;
+    payers.forEach(p => {
+      players[p].win = r1(-winPay[p]);
+      players[p].deguo = r1(-deguoPay[p]);
+      winSum += winPay[p];
+      degSum += deguoPay[p];
+    });
+    players[R.winner].win = r1(players[R.winner].win + winSum);
+    players[R.winner].deguo = r1(players[R.winner].deguo + degSum);
+    players.forEach(p => { p.total = r1(p.win + p.deguo + p.jing + p.gang); });
+
+    return {
+      winner: R.winner, dealer: R.dealer, mode: R.mode,
+      patternName: meta.name, patternBase: patBase,
+      unit: unit, mult: mult, multNames: multNames,
+      payers: payers, winPay: winPay, deguoPay: deguoPay, payerTags: payerTags,
+      jing: jing, players: players
+    };
+  }
+  // ===== END SCORING CORE =====
+
+  const SEATS = ['东', '南', '西', '北'];
+  const STORE_KEY = 'nc-mahjong-scorer-v1';
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function fmt(v) {
+    const n = r1(num(v, 0));
+    return Number.isInteger(n) ? String(n) : String(n);
+  }
+  function signed(v) {
+    const n = r1(num(v, 0));
+    if (n > 0) return '+' + fmt(n);
+    if (n < 0) return '−' + fmt(Math.abs(n));
+    return '0';
+  }
+  function plainSigned(v) {
+    const n = r1(num(v, 0));
+    if (n > 0) return '+' + fmt(n);
+    if (n < 0) return '-' + fmt(Math.abs(n));
+    return '0';
+  }
+
+  const NUMBER_SETTINGS = [
+    { key: 'base', label: '底分', hint: '所有胡牌分、德国、杠精都以底分为基数', min: 0, step: 1 },
+    { key: 'upValue', label: '上精分值 / 张', hint: '正精每张计多少子', min: 0, step: 1 },
+    { key: 'downValue', label: '下精分值 / 张', hint: '副精每张计多少子', min: 0, step: 1 },
+    { key: 'htUpValue', label: '回头上精 / 张', hint: '回头一笑时，上局上精每张计分', min: 0, step: 1 },
+    { key: 'htDownValue', label: '回头下精 / 张', hint: '回头一笑时，上局下精每张计分', min: 0, step: 1 },
+    { key: 'cgThreshold', label: '冲关阈值（子）', hint: '设 0 关闭冲关；达到后倍数 = 基础分 − 阈值 + 2', min: 0, step: 1 },
+    { key: 'gangJingValue', label: '杠精每家付（子）', hint: '实际支付再乘底分', min: 0, step: 1 },
+    { key: 'startTotal', label: '每人起始总分', hint: '牌局记账时每个人的初始总分', min: 0, step: 1 },
+    { key: 'cap', label: '胡牌分单人封顶', hint: '0 为不封顶；单人单次支付超过则按封顶算', min: 0, step: 1 }
+  ];
+  const BOOL_SETTINGS = [
+    { key: 'bawang', label: '霸王精', hint: '全场只有一家有精时，该家精分再 ×2' },
+    { key: 'dealerDouble', label: '庄家翻倍', hint: '庄家胡牌、放炮或被自摸，得失 ×2（精分不翻倍）' },
+    { key: 'dianpaoDouble', label: '点炮加倍', hint: '点炮时，放炮者一人支付并 ×2' },
+    { key: 'zimoDouble', label: '自摸翻倍', hint: '自摸时 ×2，三家都付' }
+  ];
+
+  let state = loadState();
+  let clearArmed = false;
+  let clearTimer = null;
+  let toastTimer = null;
+
+  // 在线同步状态（通过 server.js 提供服务时启用）
+  const CLIENT_ID = 'c' + Math.random().toString(36).slice(2, 10);
+  let online = false;
+  let lastRev = 0;
+  let postTimer = null;
+  let pendingPush = false;
+  let onlineCount = 0;
+  let eventSource = null;
+
+  function defaultRoundForLoad() { return defaultRound(); }
+
+  function normalizeState(parsed) {
+    const s = {
+      settings: Object.assign({}, DEFAULT_SETTINGS, (parsed && parsed.settings) || {}),
+      names: (parsed && Array.isArray(parsed.names) && parsed.names.length === 4)
+        ? parsed.names.slice(0, 4).map(String)
+        : ['玩家1', '玩家2', '玩家3', '玩家4'],
+      round: Object.assign(defaultRoundForLoad(), (parsed && parsed.round) || {}),
+      ledger: (parsed && Array.isArray(parsed.ledger)) ? parsed.ledger : []
+    };
+    s.settings.patterns = Object.assign({}, DEFAULT_SETTINGS.patterns, (parsed && parsed.settings && parsed.settings.patterns) || {});
+    const baseRound = defaultRoundForLoad();
+    s.round.jing = [0, 1, 2, 3].map(function (i) {
+      const src = (parsed && parsed.round && parsed.round.jing && parsed.round.jing[i]) || {};
+      return Object.assign({}, baseRound.jing[i], src);
+    });
+    if (!PATTERN_META.some(p => p.key === s.round.pattern)) s.round.pattern = 'pinghu';
+    if (s.round.mode !== 'zimo' && s.round.mode !== 'dianpao') s.round.mode = 'zimo';
+    ['winner', 'dealer', 'paoer'].forEach(k => {
+      if (!(s.round[k] >= 0 && s.round[k] <= 3)) s.round[k] = k === 'paoer' ? 1 : 0;
+    });
+    return s;
+  }
+
+  function loadState() {
+    let parsed = null;
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) parsed = JSON.parse(raw);
+    } catch (e) { parsed = null; }
+    return normalizeState(parsed);
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 无存储时照常使用 */ }
+  }
+  function saveState() {
+    saveLocal();
+    if (online) queuePush();
+  }
+
+  // ---------- 在线同步 ----------
+  function setSync(kind, detail) {
+    const pill = $('#syncPill');
+    if (!pill) return;
+    pill.classList.toggle('online', kind === 'online');
+    pill.classList.toggle('offline', kind === 'offline');
+    if (kind === 'online') pill.textContent = '在线同步' + (onlineCount ? ' · ' + onlineCount + ' 人在线' : '');
+    else if (kind === 'offline') pill.textContent = '连接中断，重连中…';
+    else pill.textContent = detail || '本机模式';
+  }
+
+  function queuePush() {
+    pendingPush = true;
+    clearTimeout(postTimer);
+    postTimer = setTimeout(pushState, 140);
+  }
+
+  function pushState() {
+    if (!online || !pendingPush) return;
+    pendingPush = false;
+    fetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ state: state, from: CLIENT_ID })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('bad');
+      return r.json();
+    }).then(function (res) {
+      if (res && res.rev) lastRev = Math.max(lastRev, res.rev);
+    }).catch(function () {
+      setSync('offline');
+      pendingPush = true;
+    });
+  }
+
+  function renderSettingsValuesSafe() {
+    NUMBER_SETTINGS.forEach(function (f) {
+      const el = $('#set-' + f.key);
+      if (el && el !== document.activeElement) el.value = state.settings[f.key];
+    });
+    BOOL_SETTINGS.forEach(function (f) {
+      const el = $('#bool-' + f.key);
+      if (el && el !== document.activeElement) el.checked = !!state.settings[f.key];
+    });
+    PATTERN_META.forEach(function (p) {
+      const el = $('#pat-' + p.key);
+      if (el && el !== document.activeElement) el.value = state.settings.patterns[p.key];
+    });
+  }
+
+  function applyRemoteState(remote, rev) {
+    if (rev && rev <= lastRev) return;
+    if (rev) lastRev = rev;
+    const normalized = normalizeState(remote);
+    state.settings = normalized.settings;
+    state.names = normalized.names;
+    state.round = normalized.round;
+    state.ledger = normalized.ledger;
+    saveLocal();
+    [0, 1, 2, 3].forEach(function (i) {
+      const input = document.getElementById('player-name-' + i);
+      if (input && input !== document.activeElement && input.value !== (state.names[i] || '')) input.value = state.names[i] || '';
+    });
+    renderSettingsValuesSafe();
+    renderCgTable();
+    renderAll();
+  }
+
+  function handleStateMsg(d) {
+    if (!d || typeof d !== 'object') return;
+    if (d.from === CLIENT_ID) { lastRev = Math.max(lastRev, d.rev || 0); return; }
+    applyRemoteState(d.state, d.rev || 0);
+  }
+  function handlePresenceMsg(d) {
+    onlineCount = Number(d && d.count) || 0;
+    if (online) setSync('online');
+  }
+
+  function startEventSource() {
+    if (eventSource) { try { eventSource.close(); } catch (e) {} }
+    eventSource = new EventSource('/api/events');
+    eventSource.onopen = function () { setSync('online'); };
+    eventSource.onerror = function () { setSync('offline'); };
+    eventSource.addEventListener('state', function (ev) {
+      try { handleStateMsg(JSON.parse(ev.data)); } catch (e) { /* 忽略坏消息 */ }
+    });
+    eventSource.addEventListener('presence', function (ev) {
+      try { handlePresenceMsg(JSON.parse(ev.data)); } catch (e) { /* 忽略 */ }
+    });
+  }
+
+  // 优先用 WebSocket（Cloudflare Workers 部署），连不上时退回 SSE（本机 server.js）
+  function connectEvents() {
+    let ws = null;
+    try {
+      ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws');
+    } catch (e) { ws = null; }
+    if (!ws) { startEventSource(); return; }
+    let opened = false;
+    ws.onopen = function () { opened = true; setSync('online'); };
+    ws.onmessage = function (ev) {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d.type === 'state') handleStateMsg(d);
+        else if (d.type === 'presence') handlePresenceMsg(d);
+      } catch (e) { /* 忽略坏消息 */ }
+    };
+    ws.onerror = function () {};
+    ws.onclose = function () {
+      if (!opened) { startEventSource(); return; }
+      setSync('offline');
+      setTimeout(function () { if (online) connectEvents(); }, 2500);
+    };
+  }
+
+  function startOnline() {
+    if (!/^https?:$/.test(location.protocol)) { setSync('local', '本机模式'); return; }
+    setSync('local', '连接中…');
+    fetch('/api/state', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('bad');
+      return r.json();
+    }).then(function (res) {
+      online = true;
+      if (res && res.state && typeof res.state === 'object') {
+        lastRev = 0;
+        applyRemoteState(res.state, Number(res.rev) || 1);
+      } else {
+        queuePush();
+      }
+      connectEvents();
+    }).catch(function () {
+      online = false;
+      setSync('local', '本机模式（未连接服务）');
+    });
+  }
+
+  function pname(i) {
+    const n = (state.names[i] || '').trim();
+    return n || ('玩家' + (i + 1));
+  }
+
+  // ---------- 渲染 ----------
+  function buildNames() {
+    const grid = $('#nameGrid');
+    grid.innerHTML = state.names.map(function (nm, i) {
+      return '<label class="name-field">' +
+        '<span class="seat seat-' + i + '">' + SEATS[i] + '</span>' +
+        '<input type="text" data-name="' + i + '" id="player-name-' + i + '" maxlength="10" autocomplete="off" aria-label="' + SEATS[i] + '家名称" value="' + esc(nm) + '">' +
+        '</label>';
+    }).join('');
+  }
+
+  function renderPickers() {
+    const r = state.round;
+    $('#winnerSeg').innerHTML = [0, 1, 2, 3].map(function (i) {
+      const on = r.winner === i;
+      return '<button type="button" class="seg-btn' + (on ? ' is-on' : '') + '" data-action="winner" data-idx="' + i + '" aria-pressed="' + on + '">' +
+        '<span class="seat seat-' + i + '">' + SEATS[i] + '</span><span class="seg-name">' + esc(pname(i)) + '</span></button>';
+    }).join('');
+    $('#dealerSeg').innerHTML = [0, 1, 2, 3].map(function (i) {
+      const on = r.dealer === i;
+      return '<button type="button" class="seg-btn' + (on ? ' is-on' : '') + '" data-action="dealer" data-idx="' + i + '" aria-pressed="' + on + '">' +
+        '<span class="seat seat-' + i + '">' + SEATS[i] + '</span><span class="seg-name">' + esc(pname(i)) + '</span></button>';
+    }).join('');
+    $('#paoerSeg').innerHTML = [0, 1, 2, 3].filter(i => i !== r.winner).map(function (i) {
+      const on = r.paoer === i;
+      return '<button type="button" class="seg-btn' + (on ? ' is-on' : '') + '" data-action="paoer" data-idx="' + i + '" aria-pressed="' + on + '">' +
+        '<span class="seat seat-' + i + '">' + SEATS[i] + '</span><span class="seg-name">' + esc(pname(i)) + '</span></button>';
+    }).join('');
+    $('#paoerWrap').hidden = r.mode !== 'dianpao';
+    $$('#modeSeg [data-mode]').forEach(function (b) {
+      const on = b.dataset.mode === r.mode;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function renderPatterns() {
+    const S = state.settings;
+    $('#patternGrid').innerHTML = PATTERN_META.map(function (p) {
+      const on = state.round.pattern === p.key;
+      return '<button type="button" class="pattern-tile' + (on ? ' is-on' : '') + '" data-pattern="' + p.key + '" aria-pressed="' + on + '">' +
+        '<span class="pat-top"><span class="pat-name">' + p.name + '</span><span class="pat-val">' + fmt(num(S.patterns[p.key], 1)) + ' 子</span></span>' +
+        '<span class="pat-note">' + p.note + '</span></button>';
+    }).join('');
+  }
+
+  function renderOptions() {
+    const r = state.round;
+    $('#optJingdiao').checked = !!r.jingdiao;
+    $('#optGangkai').checked = !!r.gangkai;
+    $('#optDeguo').checked = !!r.deguo;
+    $('#optShangxia').checked = !!r.shangxia;
+    $('#optHuitou').checked = !!r.huitou;
+  }
+
+  function stepperHtml(i, field, label, val, count) {
+    const n = num(count, 0);
+    return '<div class="stepper">' +
+      '<span class="step-label">' + label + '<em>×' + fmt(val) + '</em></span>' +
+      '<span class="step-ctl">' +
+      '<button type="button" class="step-btn" data-action="step" data-idx="' + i + '" data-field="' + field + '" data-dir="-1" aria-label="' + label + '减一"' + (n <= 0 ? ' disabled' : '') + '>−</button>' +
+      '<output class="step-num">' + n + '</output>' +
+      '<button type="button" class="step-btn" data-action="step" data-idx="' + i + '" data-field="' + field + '" data-dir="1" aria-label="' + label + '加一"' + (n >= 8 ? ' disabled' : '') + '>+</button>' +
+      '</span></div>';
+  }
+
+  function renderJing() {
+    const R = state.round;
+    const S = state.settings;
+    const c = computeRound(S, R);
+    $('#jingGrid').innerHTML = [0, 1, 2, 3].map(function (i) {
+      const j = R.jing[i];
+      const info = c.jing[i];
+      const steps = [];
+      steps.push(stepperHtml(i, 'up', '上精', num(S.upValue, 2), j.up));
+      if (R.shangxia) steps.push(stepperHtml(i, 'down', '下精', num(S.downValue, 1), j.down));
+      if (R.huitou) {
+        steps.push(stepperHtml(i, 'htUp', '回头上精', num(S.htUpValue, 2), j.htUp));
+        steps.push(stepperHtml(i, 'htDown', '回头下精', num(S.htDownValue, 1), j.htDown));
+      }
+      let calc = '本家无精';
+      if (info.base > 0) {
+        calc = '基础 ' + fmt(info.base) + ' 子';
+        if (info.cgMult > 1) calc += ' · 冲关 ×' + info.cgMult;
+        if (info.bawang) calc += ' · 霸王精 ×2';
+        calc += ' → 每家付 ' + fmt(info.perOther) + ' 子';
+      }
+      const gangPay = fmt(num(S.gangJingValue, 10) * num(S.base, 1));
+      return '<div class="jing-card">' +
+        '<div class="jing-player"><span class="seat seat-' + i + '">' + SEATS[i] + '</span><span class="jp-name">' + esc(pname(i)) + '</span></div>' +
+        '<div class="stepper-list">' + steps.join('') + '</div>' +
+        '<label class="gang-toggle"><input type="checkbox" data-jing-gang="' + i + '"' + (j.gang ? ' checked' : '') + '><span>杠精（其他三家各付 ' + gangPay + ' 子）</span></label>' +
+        '<p class="jing-calc' + (info.base > 0 ? ' is-rich' : '') + '">' + calc + '</p>' +
+        '</div>';
+    }).join('');
+
+    const lines = [];
+    [0, 1, 2, 3].forEach(function (i) {
+      const j = c.jing[i];
+      if (j.base > 0) {
+        let s = '<b>' + esc(pname(i)) + '</b>：基础 ' + fmt(j.base) + ' 子';
+        if (j.cgMult > 1) s += '，冲关 ×' + j.cgMult;
+        if (j.bawang) s += '，霸王精 ×2';
+        s += ' → 其他三家各付 <b>' + fmt(j.perOther) + '</b> 子，本家精分净得 ' + signed(j.jingNet);
+        lines.push('<div class="sum-line">' + s + '</div>');
+      }
+      if (j.gangPerOther > 0) {
+        lines.push('<div class="sum-line"><b>' + esc(pname(i)) + '</b> 杠精：其他三家各付 <b>' + fmt(j.gangPerOther) + '</b> 子，本家净得 ' + signed(j.gangNet) + '</div>');
+      }
+    });
+    $('#jingSummary').innerHTML = lines.length
+      ? lines.join('')
+      : '<div class="empty">本局暂无精牌进账。精分与胡牌无关，有精的玩家各自向其他三家收取。</div>';
+  }
+
+  function renderResult() {
+    const r = state.round;
+    const s = state.settings;
+    const c = computeRound(s, r);
+    const B = num(s.base, 1);
+
+    $('#resTitle').innerHTML = '<span class="seat seat-' + r.winner + '">' + SEATS[r.winner] + '</span>' +
+      esc(pname(r.winner)) + ' 胡牌 · ' + esc(c.patternName);
+    $('#resSub').textContent = (r.mode === 'zimo' ? '自摸' : pname(r.paoer) + ' 点炮') +
+      ' · 庄家 ' + SEATS[r.dealer] + '家（' + pname(r.dealer) + '）';
+
+    const fLines = [];
+    let chain = esc(c.patternName) + ' ' + fmt(c.patternBase) + ' 子 × 底分 ' + fmt(B);
+    c.multNames.forEach(function (n) { chain += ' × ' + n + '×2'; });
+    chain += ' = <b>' + fmt(c.unit) + ' 子/份</b>';
+    fLines.push('<div>' + chain + '</div>');
+    if (r.mode === 'zimo') {
+      fLines.push('<div>自摸：' + c.payers.map(function (p) {
+        return esc(pname(p)) + ' 付 <b>' + fmt(c.winPay[p]) + '</b> 子';
+      }).join(' · ') + '</div>');
+    } else {
+      fLines.push('<div>点炮：' + esc(pname(r.paoer)) + ' 一人付 <b>' + fmt(c.winPay[r.paoer]) + '</b> 子</div>');
+    }
+    if (r.deguo) {
+      fLines.push('<div>德国另计：' + c.payers.map(function (p) {
+        return esc(pname(p)) + ' 付 <b>' + fmt(c.deguoPay[p]) + '</b> 子';
+      }).join(' · ') + '</div>');
+    }
+    if (c.jing.some(function (j) { return j.base > 0 || j.gangPerOther > 0; })) {
+      fLines.push('<div>精分另算，不参与庄家翻倍</div>');
+    }
+    $('#resFormula').innerHTML = fLines.join('');
+
+    $('#resList').innerHTML = c.players.map(function (p, i) {
+      const bits = [];
+      if (p.win) {
+        const tags = (i === r.winner) ? [] : (c.payerTags[i] || []);
+        bits.push('胡牌 ' + signed(p.win) + (tags.length ? '（' + tags.join(' · ') + '）' : ''));
+      }
+      if (p.deguo) bits.push('德国 ' + signed(p.deguo));
+      if (p.jing) bits.push('精分 ' + signed(p.jing));
+      if (p.gang) bits.push('杠精 ' + signed(p.gang));
+      const cls = p.total > 0 ? 'pos' : p.total < 0 ? 'neg' : 'zero';
+      return '<li class="res-row' + (i === r.winner ? ' is-winner' : '') + '">' +
+        '<span class="seat seat-' + i + '">' + SEATS[i] + '</span>' +
+        '<div class="res-who"><strong>' + esc(pname(i)) + '</strong><span>' + (bits.length ? bits.join(' · ') : '本局无进出') + '</span></div>' +
+        '<span class="res-delta ' + cls + '">' + signed(p.total) + '</span></li>';
+    }).join('');
+  }
+
+  function renderLedger() {
+    const entries = state.ledger;
+    const totals = [0, 0, 0, 0];
+    entries.forEach(function (e) {
+      if (e && Array.isArray(e.deltas)) e.deltas.forEach(function (d, i) { if (i < 4) totals[i] += num(d, 0); });
+    });
+    const start = num(state.settings.startTotal, 0);
+
+    $('#scoreboard').innerHTML = [0, 1, 2, 3].map(function (i) {
+      const total = r1(start + totals[i]);
+      const cls = totals[i] > 0 ? 'pos' : totals[i] < 0 ? 'neg' : 'zero';
+      return '<div class="score-card">' +
+        '<div class="score-top"><span class="seat seat-' + i + '">' + SEATS[i] + '</span><span class="score-name">' + esc(pname(i)) + '</span></div>' +
+        '<div class="score-total">' + fmt(total) + '</div>' +
+        '<div class="score-sub">累计 <span class="' + cls + '">' + signed(totals[i]) + '</span>' + (start ? ' · 起点 ' + fmt(start) : '') + '</div>' +
+        '</div>';
+    }).join('');
+
+    $('#ledgerMeta').textContent = '共 ' + entries.length + ' 局 · 底分 ' + fmt(num(state.settings.base, 1)) +
+      (start ? ' · 起始总分 ' + fmt(start) : '');
+    $('#roundCount').textContent = entries.length ? '已记 ' + entries.length + ' 局' : '';
+
+    if (!entries.length) {
+      $('#roundList').innerHTML = '<div class="empty-state"><p>还没有记入牌局。</p><p>在「算分」里算好一局，点「记入牌局」就会出现在这里，总分也会同步累计。</p></div>';
+      return;
+    }
+
+    $('#roundList').innerHTML = entries.map(function (e, idx) {
+      return { e: e, no: idx + 1 };
+    }).reverse().map(function (item) {
+      const e = item.e;
+      const deltasHtml = e.deltas.map(function (d, i) {
+        const cls = d > 0 ? 'pos' : d < 0 ? 'neg' : 'zero';
+        return '<span class="delta-chip ' + cls + '"><i class="seat-dot seat-' + i + '"></i>' + SEATS[i] + ' ' + signed(d) + '</span>';
+      }).join('');
+      const tags = (e.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+      return '<div class="round-item">' +
+        '<div class="round-head">' +
+          '<span class="round-no">第 ' + item.no + ' 局</span>' +
+          '<strong class="round-title">' + esc(pname(e.winner)) + ' 胡 · ' + esc(e.patternName) + '</strong>' +
+          '<span class="round-sub">' + (e.mode === 'zimo' ? '自摸' : esc(pname(e.paoer)) + ' 点炮') + ' · 庄家 ' + SEATS[e.dealer] + '</span>' +
+          (tags ? '<div class="round-tags">' + tags + '</div>' : '') +
+        '</div>' +
+        '<div class="round-deltas">' + deltasHtml + '</div>' +
+        '<button type="button" class="round-del" data-del-round="' + esc(e.id) + '" aria-label="删除第 ' + item.no + ' 局">删</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderCgTable() {
+    const th = num(state.settings.cgThreshold, 5);
+    const el = $('#cgTable');
+    const note = $('#cgNote');
+    if (!(th > 0)) {
+      el.innerHTML = '<span class="hint">冲关已关闭（阈值为 0）</span>';
+      note.textContent = '';
+      return;
+    }
+    note.textContent = '基础分达到 ' + fmt(th) + ' 子触发，倍数 = 基础分 − ' + fmt(th) + ' + 2';
+    const chips = [];
+    for (let n = th; n <= th + 7; n++) {
+      const mult = n - th + 2;
+      chips.push('<span class="cg-chip">' + n + ' 子 × ' + mult + ' = ' + fmt(n * mult) + ' 子/家</span>');
+    }
+    el.innerHTML = chips.join('');
+  }
+
+  function buildSettingsForm() {
+    $('#settingsNums').innerHTML = NUMBER_SETTINGS.map(function (f) {
+      return '<div class="set-field">' +
+        '<label for="set-' + f.key + '">' + f.label + '</label>' +
+        '<input class="num-input" type="number" id="set-' + f.key + '" data-setting="' + f.key + '" min="' + f.min + '" step="' + f.step + '" inputmode="decimal">' +
+        '<span class="hint">' + f.hint + '</span></div>';
+    }).join('');
+    $('#settingsBools').innerHTML = BOOL_SETTINGS.map(function (f) {
+      return '<label class="check-row" for="bool-' + f.key + '">' +
+        '<input type="checkbox" id="bool-' + f.key + '" data-bool-setting="' + f.key + '">' +
+        '<span><strong>' + f.label + '</strong><span>' + f.hint + '</span></span></label>';
+    }).join('');
+    $('#patternSettings').innerHTML = PATTERN_META.map(function (p) {
+      return '<label class="pat-set" for="pat-' + p.key + '"><span>' + p.name + '</span>' +
+        '<input type="number" id="pat-' + p.key + '" data-pattern-setting="' + p.key + '" min="0" step="1" inputmode="decimal"></label>';
+    }).join('');
+  }
+
+  function renderSettingsValues() {
+    NUMBER_SETTINGS.forEach(function (f) {
+      const el = $('#set-' + f.key);
+      if (el) el.value = state.settings[f.key];
+    });
+    BOOL_SETTINGS.forEach(function (f) {
+      const el = $('#bool-' + f.key);
+      if (el) el.checked = !!state.settings[f.key];
+    });
+    PATTERN_META.forEach(function (p) {
+      const el = $('#pat-' + p.key);
+      if (el) el.value = state.settings.patterns[p.key];
+    });
+  }
+
+  function refreshFromSettings() {
+    renderPatterns();
+    renderJing();
+    renderResult();
+    renderLedger();
+    renderCgTable();
+  }
+
+  function renderAll() {
+    renderPickers();
+    renderPatterns();
+    renderOptions();
+    renderJing();
+    renderResult();
+    renderLedger();
+  }
+
+  // ---------- 交互 ----------
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function addRound() {
+    const c = computeRound(state.settings, state.round);
+    const r = state.round;
+    const tags = [];
+    if (r.mode === 'zimo') tags.push('自摸');
+    if (r.jingdiao) tags.push('精钓');
+    if (r.gangkai) tags.push('杠开');
+    if (r.deguo) tags.push('德国');
+    if (r.huitou) tags.push('回头一笑');
+    if (state.settings.dealerDouble && (r.dealer === r.winner || c.payers.indexOf(r.dealer) !== -1)) tags.push('庄家');
+    if (c.jing.some(function (j) { return j.base > 0; })) tags.push('精分');
+    if (c.jing.some(function (j) { return j.gangPerOther > 0; })) tags.push('杠精');
+    state.ledger.push({
+      id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+      ts: Date.now(),
+      winner: r.winner, dealer: r.dealer, mode: r.mode, paoer: r.paoer,
+      patternKey: r.pattern, patternName: c.patternName,
+      tags: tags,
+      deltas: c.players.map(function (p) { return p.total; })
+    });
+    // 精牌按局清零，其余设置保留，方便连续记下一局
+    state.round.jing = defaultRound().jing;
+    saveState();
+    renderJing();
+    renderResult();
+    renderLedger();
+    toast('已记入牌局，本局精牌已清零');
+  }
+
+  function ledgerText() {
+    if (!state.ledger.length) return '';
+    const totals = [0, 0, 0, 0];
+    state.ledger.forEach(function (e) { e.deltas.forEach(function (d, i) { totals[i] += num(d, 0); }); });
+    const start = num(state.settings.startTotal, 0);
+    const lines = ['南昌麻将记分（共 ' + state.ledger.length + ' 局）'];
+    [0, 1, 2, 3].forEach(function (i) {
+      lines.push(SEATS[i] + ' ' + pname(i) + '：总分 ' + fmt(start + totals[i]) + '（累计 ' + plainSigned(totals[i]) + '）');
+    });
+    lines.push('');
+    state.ledger.forEach(function (e, idx) {
+      lines.push('第 ' + (idx + 1) + ' 局：' + pname(e.winner) + ' 胡 ' + e.patternName +
+        '（' + (e.mode === 'zimo' ? '自摸' : pname(e.paoer) + ' 点炮') + '）' +
+        (e.tags && e.tags.length ? ' ' + e.tags.join('/') : ''));
+      lines.push('  ' + e.deltas.map(function (d, i) { return SEATS[i] + pname(i) + ' ' + plainSigned(d); }).join('  '));
+    });
+    return lines.join('\n');
+  }
+
+  function copyLedger() {
+    const text = ledgerText();
+    if (!text) { toast('还没有可复制的记录'); return; }
+    function fallback() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        toast(ok ? '成绩已复制' : '复制失败，请打开牌局页手动抄录');
+      } catch (err) {
+        toast('复制失败，请打开牌局页手动抄录');
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('成绩已复制'); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function onStep(btn) {
+    const i = Number(btn.dataset.idx);
+    const field = btn.dataset.field;
+    const dir = Number(btn.dataset.dir);
+    const j = state.round.jing[i];
+    if (!j || !(field in j)) return;
+    const cur = num(j[field], 0);
+    const next = Math.min(8, Math.max(0, cur + dir));
+    if (next === cur) return;
+    j[field] = next;
+    saveState();
+    renderJing();
+    renderResult();
+    const again = document.querySelector('.step-btn[data-idx="' + i + '"][data-field="' + field + '"][data-dir="' + dir + '"]');
+    if (again && !again.disabled) again.focus({ preventScroll: true });
+  }
+
+  function switchView(name) {
+    if (name !== 'calc' && name !== 'ledger' && name !== 'rules') name = 'calc';
+    ['calc', 'ledger', 'rules'].forEach(function (v) {
+      const el = $('#view-' + v);
+      if (el) el.hidden = v !== name;
+    });
+    $$('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.view === name); });
+  }
+
+  function route() {
+    const h = (location.hash || '#calc').replace('#', '');
+    switchView(h);
+  }
+
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest('button');
+    if (!t) return;
+
+    if (t.dataset.action === 'winner') {
+      const i = Number(t.dataset.idx);
+      state.round.winner = i;
+      if (state.round.paoer === i) state.round.paoer = (i + 1) % 4;
+      saveState();
+      renderAll();
+      return;
+    }
+    if (t.dataset.action === 'paoer') {
+      const i = Number(t.dataset.idx);
+      if (i !== state.round.winner) {
+        state.round.paoer = i;
+        saveState();
+        renderPickers();
+        renderResult();
+      }
+      return;
+    }
+    if (t.dataset.action === 'dealer') {
+      state.round.dealer = Number(t.dataset.idx);
+      saveState();
+      renderPickers();
+      renderResult();
+      return;
+    }
+    if (t.dataset.action === 'step') { onStep(t); return; }
+    if (t.dataset.mode) {
+      state.round.mode = t.dataset.mode;
+      if (state.round.mode === 'dianpao') {
+        state.round.jingdiao = false;
+        if (state.round.paoer === state.round.winner) state.round.paoer = (state.round.winner + 1) % 4;
+      }
+      saveState();
+      renderAll();
+      return;
+    }
+    if (t.dataset.pattern) {
+      const key = t.dataset.pattern;
+      state.round.pattern = key;
+      const auto = AUTO_PATTERN[key];
+      if (auto) {
+        if (auto.zimo) state.round.mode = 'zimo';
+        if (auto.jingdiao) state.round.jingdiao = true;
+      }
+      saveState();
+      renderAll();
+      return;
+    }
+    if (t.id === 'btnAddRound') { addRound(); return; }
+    if (t.id === 'btnResetRound') {
+      state.round = defaultRound();
+      saveState();
+      renderAll();
+      toast('本局已清空');
+      return;
+    }
+    if (t.id === 'btnUndo') {
+      if (!state.ledger.length) { toast('没有可撤销的对局'); return; }
+      state.ledger.pop();
+      saveState();
+      renderLedger();
+      toast('已撤销上一局');
+      return;
+    }
+    if (t.id === 'btnCopy') { copyLedger(); return; }
+    if (t.id === 'btnClear') {
+      const btn = t;
+      if (!state.ledger.length) { toast('牌局记录已经是空的'); return; }
+      if (!clearArmed) {
+        clearArmed = true;
+        btn.textContent = '再点一次清空（' + state.ledger.length + ' 局）';
+        btn.classList.add('is-armed');
+        clearTimeout(clearTimer);
+        clearTimer = setTimeout(function () {
+          clearArmed = false;
+          btn.textContent = '清空牌局';
+          btn.classList.remove('is-armed');
+        }, 3200);
+        return;
+      }
+      clearTimeout(clearTimer);
+      clearArmed = false;
+      btn.textContent = '清空牌局';
+      btn.classList.remove('is-armed');
+      state.ledger = [];
+      saveState();
+      renderLedger();
+      toast('牌局记录已清空');
+      return;
+    }
+    if (t.dataset.delRound) {
+      state.ledger = state.ledger.filter(function (e) { return String(e.id) !== String(t.dataset.delRound); });
+      saveState();
+      renderLedger();
+      toast('已删除该局');
+      return;
+    }
+    if (t.id === 'btnResetSettings') {
+      state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      saveState();
+      renderSettingsValues();
+      refreshFromSettings();
+      toast('已恢复默认规则');
+      return;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    const t = e.target;
+    if (t.id === 'optJingdiao') {
+      state.round.jingdiao = t.checked;
+      if (t.checked) state.round.mode = 'zimo';
+      saveState(); renderAll(); return;
+    }
+    if (t.id === 'optGangkai') {
+      state.round.gangkai = t.checked;
+      saveState(); renderAll(); return;
+    }
+    if (t.id === 'optDeguo') {
+      state.round.deguo = t.checked;
+      saveState(); renderAll(); return;
+    }
+    if (t.id === 'optShangxia') {
+      state.round.shangxia = t.checked;
+      saveState(); renderJing(); renderResult(); return;
+    }
+    if (t.id === 'optHuitou') {
+      state.round.huitou = t.checked;
+      saveState(); renderJing(); renderResult(); return;
+    }
+    if (t.dataset && t.dataset.jingGang !== undefined) {
+      state.round.jing[Number(t.dataset.jingGang)].gang = t.checked;
+      saveState(); renderJing(); renderResult(); return;
+    }
+    if (t.dataset && t.dataset.boolSetting !== undefined) {
+      state.settings[t.dataset.boolSetting] = t.checked;
+      saveState(); refreshFromSettings(); return;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.dataset && t.dataset.name !== undefined) {
+      state.names[Number(t.dataset.name)] = t.value;
+      saveState();
+      renderPickers(); renderJing(); renderResult(); renderLedger();
+      return;
+    }
+    if (t.dataset && t.dataset.setting !== undefined) {
+      state.settings[t.dataset.setting] = Math.max(0, num(t.value, 0));
+      saveState();
+      refreshFromSettings();
+      return;
+    }
+    if (t.dataset && t.dataset.patternSetting !== undefined) {
+      state.settings.patterns[t.dataset.patternSetting] = Math.max(0, num(t.value, 0));
+      saveState();
+      refreshFromSettings();
+      return;
+    }
+  });
+
+  document.addEventListener('focusout', function (e) {
+    const t = e.target;
+    if (t.dataset && t.dataset.name !== undefined) {
+      const i = Number(t.dataset.name);
+      if (!(state.names[i] || '').trim()) {
+        state.names[i] = '玩家' + (i + 1);
+        t.value = state.names[i];
+        saveState();
+        renderPickers(); renderJing(); renderResult(); renderLedger();
+      }
+    }
+  });
+
+  function init() {
+    buildNames();
+    buildSettingsForm();
+    renderSettingsValues();
+    renderCgTable();
+    renderAll();
+    route();
+    window.addEventListener('hashchange', route);
+    startOnline();
+    try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(function () { return state; }); } catch (e) {}
+  }
+
+  init();
+})();
+</script>

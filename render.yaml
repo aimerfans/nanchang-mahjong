@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: nanchang-mahjong
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: REMOTE_STATE_URL
+        value: https://nanchang-mahjong.nanchang-mahjong-scorer.workers.dev
